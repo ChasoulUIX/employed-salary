@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls /home/chasouluix/MyProject/Development/ 2>/dev/null; pwd)",
+      "Read(//home/chasouluix/MyProject/Development/**)",
+      "Bash(php artisan tinker '--execute= *)"
+    ]
+  }
+}
