@@ -1,56 +1,39 @@
 import { Head, useForm, usePage } from '@inertiajs/react';
 import Layout from '@/layouts/Layout';
-import type { PageProps, Employee } from '@/types';
-import { type FormEvent, useState } from 'react';
+import type { PageProps } from '@/types';
+import { type FormEvent } from 'react';
 import { route } from '@/lib/route';
-import { ArrowLeft, DollarSign, Save, Calculator } from 'lucide-react';
+import { ArrowLeft, DollarSign, Save, User, Calendar, Calculator, TrendingUp, Sparkles, FileText, Plus, Minus } from 'lucide-react';
 
-type CreateProps = {
-    employees: Employee[];
-    default_period: string;
-};
-
-export default function Create() {
-    const { employees, default_period, errors } = usePage<PageProps<CreateProps>>().props;
+export default function SalariesCreate() {
+    const { employees, errors } = usePage<PageProps>().props as any;
 
     const { data, setData, post, processing } = useForm({
         employee_id: '',
-        period: default_period,
+        period: new Date().toISOString().slice(0, 7),
         base_salary: '',
-        working_days: '22',
-        leave_days: '0',
-        bonus: '0',
+        working_days: 22,
+        leave_days: 0,
+        bonus: 0,
     });
-
-    const [calculated, setCalculated] = useState({ deduction: 0, net_salary: 0 });
-
-    const handleEmployeeChange = (employeeId: string) => {
-        setData('employee_id', employeeId);
-        const employee = employees.find((e) => e.id === parseInt(employeeId));
-        if (employee) {
-            setData('base_salary', employee.base_salary.toString());
-        }
-    };
-
-    const handleCalculation = () => {
-        const baseSalary = parseFloat(data.base_salary) || 0;
-        const workingDays = parseInt(data.working_days) || 22;
-        const leaveDays = parseInt(data.leave_days) || 0;
-        const bonus = parseFloat(data.bonus) || 0;
-
-        const dailyRate = workingDays > 0 ? baseSalary / workingDays : 0;
-        const deduction = dailyRate * leaveDays;
-        const netSalary = baseSalary - deduction + bonus;
-
-        setCalculated({
-            deduction: Math.round(deduction),
-            net_salary: Math.round(Math.max(0, netSalary)),
-        });
-    };
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
         post(route('salaries.store'));
+    };
+
+    const calculateNetSalary = () => {
+        const baseSalary = parseFloat(data.base_salary) || 0;
+        const dailyRate = data.working_days > 0 ? baseSalary / data.working_days : 0;
+        const deduction = dailyRate * data.leave_days;
+        const netSalary = baseSalary - deduction + data.bonus;
+        return Math.max(0, netSalary);
+    };
+
+    const calculateDeduction = () => {
+        const baseSalary = parseFloat(data.base_salary) || 0;
+        const dailyRate = data.working_days > 0 ? baseSalary / data.working_days : 0;
+        return dailyRate * data.leave_days;
     };
 
     const formatCurrency = (amount: number) => {
@@ -62,159 +45,246 @@ export default function Create() {
     };
 
     return (
-        <Layout title="Add Salary Record">
-            <Head title="Add Salary Record" />
+        <Layout title="Create Salary Record">
+            <Head title="Create Salary Record" />
 
-            <div className="mx-auto max-w-2xl animate-fade-in-up">
-                <button onClick={() => window.history.back()} className="mb-6 flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-indigo-600 transition-colors">
-                    <ArrowLeft className="h-4 w-4" />
-                    Back to Salaries
-                </button>
+            <div className="mx-auto max-w-4xl animate-fade-in-up">
+                {/* Header */}
+                <div className="mb-8 flex items-center gap-4">
+                    <button
+                        onClick={() => window.history.back()}
+                        className="flex h-11 w-11 items-center justify-center rounded-xl bg-white border-2 border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300 transition-all"
+                    >
+                        <ArrowLeft className="h-5 w-5" />
+                    </button>
+                    <div>
+                        <h2 className="text-3xl font-black text-slate-900">Create Salary Record</h2>
+                        <p className="text-slate-600">Add a new payroll record for an employee</p>
+                    </div>
+                </div>
 
-                <div className="rounded-2xl bg-white p-8 shadow-sm border border-slate-100">
-                    <div className="flex items-center gap-4 mb-8 pb-6 border-b border-slate-100">
-                        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-green-600 shadow-lg">
-                            <DollarSign className="h-7 w-7 text-white" />
-                        </div>
-                        <div>
-                            <h3 className="text-xl font-bold text-slate-900">New Salary Record</h3>
-                            <p className="text-sm text-slate-500">Create a salary record for an employee</p>
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    {/* Form Card */}
+                    <div className="lg:col-span-2 rounded-3xl bg-white p-8 shadow-2xl border border-slate-200/50 relative overflow-hidden">
+                        {/* Decorative gradient */}
+                        <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-emerald-200/30 to-teal-200/30 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
+
+                        <div className="relative">
+                            {/* Icon Header */}
+                            <div className="flex items-center gap-4 mb-8 pb-6 border-b border-slate-200">
+                                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-500 shadow-xl shadow-emerald-500/30">
+                                    <DollarSign className="h-8 w-8 text-white" />
+                                </div>
+                                <div>
+                                    <h3 className="text-2xl font-bold text-slate-900">Salary Details</h3>
+                                    <p className="text-slate-600 text-sm">Fill in the compensation information</p>
+                                </div>
+                            </div>
+
+                            <form onSubmit={submit} className="space-y-6">
+                                {/* Employee Selection */}
+                                <div>
+                                    <label className="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
+                                        <User className="h-4 w-4 text-emerald-500" />
+                                        Employee <span className="text-red-500">*</span>
+                                    </label>
+                                    <select
+                                        value={data.employee_id}
+                                        onChange={(e) => setData('employee_id', e.target.value)}
+                                        className="block w-full rounded-xl border-2 border-slate-200 bg-slate-50/50 px-4 py-3.5 text-sm font-medium focus:border-emerald-500 focus:bg-white transition-all"
+                                        required
+                                    >
+                                        <option value="">Select an employee...</option>
+                                        {employees.map((employee: any) => (
+                                            <option key={employee.id} value={employee.id}>
+                                                {employee.employee_code} - {employee.name} ({employee.position})
+                                            </option>
+                                        ))}
+                                    </select>
+                                    {errors.employee_id && (
+                                        <p className="mt-2 text-xs text-red-600 font-semibold">{errors.employee_id}</p>
+                                    )}
+                                </div>
+
+                                {/* Period */}
+                                <div>
+                                    <label className="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
+                                        <Calendar className="h-4 w-4 text-teal-500" />
+                                        Period <span className="text-red-500">*</span>
+                                    </label>
+                                    <input
+                                        type="month"
+                                        value={data.period}
+                                        onChange={(e) => setData('period', e.target.value)}
+                                        className="block w-full rounded-xl border-2 border-slate-200 bg-slate-50/50 px-4 py-3.5 text-sm font-medium focus:border-emerald-500 focus:bg-white transition-all"
+                                        required
+                                    />
+                                    {errors.period && (
+                                        <p className="mt-2 text-xs text-red-600 font-semibold">{errors.period}</p>
+                                    )}
+                                </div>
+
+                                {/* Base Salary */}
+                                <div>
+                                    <label className="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
+                                        <DollarSign className="h-4 w-4 text-emerald-500" />
+                                        Base Salary <span className="text-red-500">*</span>
+                                    </label>
+                                    <input
+                                        type="number"
+                                        value={data.base_salary}
+                                        onChange={(e) => setData('base_salary', e.target.value)}
+                                        className="block w-full rounded-xl border-2 border-slate-200 bg-slate-50/50 px-4 py-3.5 text-sm font-medium focus:border-emerald-500 focus:bg-white transition-all"
+                                        placeholder="Enter base salary amount"
+                                        min="0"
+                                        step="100000"
+                                        required
+                                    />
+                                    {errors.base_salary && (
+                                        <p className="mt-2 text-xs text-red-600 font-semibold">{errors.base_salary}</p>
+                                    )}
+                                </div>
+
+                                {/* Working & Leave Days */}
+                                <div>
+                                    <h4 className="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
+                                        <Calculator className="h-4 w-4 text-cyan-500" />
+                                        Attendance
+                                    </h4>
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label className="block text-xs font-bold text-slate-600 mb-2">Working Days</label>
+                                            <input
+                                                type="number"
+                                                value={data.working_days}
+                                                onChange={(e) => setData('working_days', parseInt(e.target.value) || 0)}
+                                                className="block w-full rounded-xl border-2 border-slate-200 bg-slate-50/50 px-4 py-3 text-sm font-medium focus:border-emerald-500 focus:bg-white transition-all"
+                                                min="0"
+                                                max="31"
+                                                required
+                                            />
+                                            {errors.working_days && (
+                                                <p className="mt-2 text-xs text-red-600 font-semibold">{errors.working_days}</p>
+                                            )}
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-bold text-slate-600 mb-2">Leave Days</label>
+                                            <input
+                                                type="number"
+                                                value={data.leave_days}
+                                                onChange={(e) => setData('leave_days', parseInt(e.target.value) || 0)}
+                                                className="block w-full rounded-xl border-2 border-slate-200 bg-slate-50/50 px-4 py-3 text-sm font-medium focus:border-emerald-500 focus:bg-white transition-all"
+                                                min="0"
+                                                max="31"
+                                                required
+                                            />
+                                            {errors.leave_days && (
+                                                <p className="mt-2 text-xs text-red-600 font-semibold">{errors.leave_days}</p>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Bonus */}
+                                <div>
+                                    <label className="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
+                                        <Plus className="h-4 w-4 text-emerald-500" />
+                                        Bonus
+                                    </label>
+                                    <input
+                                        type="number"
+                                        value={data.bonus}
+                                        onChange={(e) => setData('bonus', parseFloat(e.target.value) || 0)}
+                                        className="block w-full rounded-xl border-2 border-slate-200 bg-slate-50/50 px-4 py-3.5 text-sm font-medium focus:border-emerald-500 focus:bg-white transition-all"
+                                        placeholder="Enter bonus amount (optional)"
+                                        min="0"
+                                        step="100000"
+                                    />
+                                    {errors.bonus && (
+                                        <p className="mt-2 text-xs text-red-600 font-semibold">{errors.bonus}</p>
+                                    )}
+                                </div>
+
+                                {/* Actions */}
+                                <div className="flex justify-end gap-3 pt-6 border-t border-slate-200">
+                                    <button
+                                        type="button"
+                                        onClick={() => window.history.back()}
+                                        className="rounded-xl border-2 border-slate-200 px-6 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-all"
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button
+                                        type="submit"
+                                        disabled={processing}
+                                        className="group flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 px-6 py-3 text-sm font-bold text-white shadow-xl shadow-emerald-500/30 hover:shadow-2xl hover:shadow-emerald-500/50 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                                    >
+                                        <Save className="h-5 w-5 group-hover:scale-110 transition-transform" />
+                                        {processing ? 'Saving...' : 'Save Salary Record'}
+                                    </button>
+                                </div>
+                            </form>
                         </div>
                     </div>
 
-                    <form onSubmit={submit} className="space-y-6">
-                        <div className="space-y-2">
-                            <label className="block text-sm font-semibold text-slate-700">Employee <span className="text-red-400">*</span></label>
-                            <select
-                                value={data.employee_id}
-                                onChange={(e) => handleEmployeeChange(e.target.value)}
-                                className="block w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-3.5 text-sm focus:border-indigo-500"
-                                required
-                            >
-                                <option value="">Select Employee</option>
-                                {employees.map((employee) => (
-                                    <option key={employee.id} value={employee.id}>
-                                        {employee.employee_code} - {employee.name} ({employee.position})
-                                    </option>
-                                ))}
-                            </select>
-                            {errors.employee_id && <p className="text-xs text-red-500 font-medium">{errors.employee_id}</p>}
-                        </div>
+                    {/* Summary Card */}
+                    <div className="rounded-3xl bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-500 p-8 shadow-2xl text-white relative overflow-hidden">
+                        {/* Decorative elements */}
+                        <div className="absolute top-0 right-0 w-48 h-48 bg-white/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
+                        <div className="absolute bottom-0 left-0 w-48 h-48 bg-white/10 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2" />
 
-                        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                            <div className="space-y-2">
-                                <label className="block text-sm font-semibold text-slate-700">Period (YYYY-MM) <span className="text-red-400">*</span></label>
-                                <input
-                                    type="text"
-                                    value={data.period}
-                                    onChange={(e) => setData('period', e.target.value)}
-                                    className="block w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-3.5 text-sm focus:border-indigo-500"
-                                    placeholder="2024-06"
-                                    required
-                                    pattern="\d{4}-\d{2}"
-                                />
-                                {errors.period && <p className="text-xs text-red-500 font-medium">{errors.period}</p>}
+                        <div className="relative">
+                            <div className="flex items-center gap-3 mb-6">
+                                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-sm">
+                                    <TrendingUp className="h-6 w-6 text-white" />
+                                </div>
+                                <h3 className="text-xl font-bold">Salary Summary</h3>
                             </div>
 
-                            <div className="space-y-2">
-                                <label className="block text-sm font-semibold text-slate-700">Base Salary <span className="text-red-400">*</span></label>
-                                <input
-                                    type="number"
-                                    value={data.base_salary}
-                                    onChange={(e) => setData('base_salary', e.target.value)}
-                                    className="block w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-3.5 text-sm focus:border-indigo-500"
-                                    required
-                                    min="0"
-                                />
-                                {errors.base_salary && <p className="text-xs text-red-500 font-medium">{errors.base_salary}</p>}
-                            </div>
+                            <div className="space-y-4 mb-6">
+                                <div className="flex items-center justify-between">
+                                    <span className="text-sm font-semibold text-white/80">Base Salary</span>
+                                    <span className="text-lg font-bold">
+                                        {formatCurrency(parseFloat(data.base_salary) || 0)}
+                                    </span>
+                                </div>
 
-                            <div className="space-y-2">
-                                <label className="block text-sm font-semibold text-slate-700">Working Days <span className="text-red-400">*</span></label>
-                                <input
-                                    type="number"
-                                    value={data.working_days}
-                                    onChange={(e) => setData('working_days', e.target.value)}
-                                    className="block w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-3.5 text-sm focus:border-indigo-500"
-                                    required
-                                    min="1"
-                                    max="31"
-                                />
-                                {errors.working_days && <p className="text-xs text-red-500 font-medium">{errors.working_days}</p>}
-                            </div>
+                                <div className="flex items-center justify-between">
+                                    <span className="text-sm font-semibold text-white/80">Deduction</span>
+                                    <span className="text-lg font-bold text-red-200">
+                                        -{formatCurrency(calculateDeduction())}
+                                    </span>
+                                </div>
 
-                            <div className="space-y-2">
-                                <label className="block text-sm font-semibold text-slate-700">Leave Days <span className="text-red-400">*</span></label>
-                                <input
-                                    type="number"
-                                    value={data.leave_days}
-                                    onChange={(e) => setData('leave_days', e.target.value)}
-                                    className="block w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-3.5 text-sm focus:border-indigo-500"
-                                    required
-                                    min="0"
-                                />
-                                {errors.leave_days && <p className="text-xs text-red-500 font-medium">{errors.leave_days}</p>}
-                            </div>
-
-                            <div className="sm:col-span-2 space-y-2">
-                                <label className="block text-sm font-semibold text-slate-700">Bonus</label>
-                                <input
-                                    type="number"
-                                    value={data.bonus}
-                                    onChange={(e) => setData('bonus', e.target.value)}
-                                    className="block w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-3.5 text-sm focus:border-indigo-500"
-                                    min="0"
-                                />
-                                {errors.bonus && <p className="text-xs text-red-500 font-medium">{errors.bonus}</p>}
-                            </div>
-                        </div>
-
-                        <button
-                            type="button"
-                            onClick={handleCalculation}
-                            className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-500 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-500/30 hover:shadow-xl hover:shadow-blue-500/40 transition-all"
-                        >
-                            <Calculator className="h-5 w-5" />
-                            Calculate Salary
-                        </button>
-
-                        {calculated.net_salary > 0 && (
-                            <div className="rounded-2xl bg-gradient-to-br from-indigo-50 to-purple-50 p-6 border-2 border-indigo-100">
-                                <h4 className="mb-4 flex items-center gap-2 text-lg font-bold text-slate-900">
-                                    <DollarSign className="h-5 w-5 text-indigo-600" />
-                                    Salary Breakdown
-                                </h4>
-                                <div className="space-y-3">
-                                    <div className="flex justify-between text-sm">
-                                        <span className="text-slate-600">Base Salary:</span>
-                                        <span className="font-semibold text-slate-900">{formatCurrency(parseFloat(data.base_salary) || 0)}</span>
-                                    </div>
-                                    <div className="flex justify-between text-sm">
-                                        <span className="text-slate-600">Deduction:</span>
-                                        <span className="font-semibold text-red-600">-{formatCurrency(calculated.deduction)}</span>
-                                    </div>
-                                    <div className="flex justify-between text-sm">
-                                        <span className="text-slate-600">Bonus:</span>
-                                        <span className="font-semibold text-emerald-600">+{formatCurrency(parseFloat(data.bonus) || 0)}</span>
-                                    </div>
-                                    <div className="mt-4 flex justify-between border-t-2 border-indigo-200 pt-4">
-                                        <span className="text-base font-bold text-slate-900">Net Salary:</span>
-                                        <span className="text-xl font-bold gradient-text">{formatCurrency(calculated.net_salary)}</span>
-                                    </div>
+                                <div className="flex items-center justify-between">
+                                    <span className="text-sm font-semibold text-white/80">Bonus</span>
+                                    <span className="text-lg font-bold text-emerald-200">
+                                        +{formatCurrency(data.bonus)}
+                                    </span>
                                 </div>
                             </div>
-                        )}
 
-                        <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
-                            <button type="button" onClick={() => window.history.back()} className="rounded-xl border-2 border-slate-200 px-6 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-all">
-                                Cancel
-                            </button>
-                            <button type="submit" disabled={processing} className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-green-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-500/30 hover:shadow-xl hover:shadow-emerald-500/40 disabled:opacity-50 transition-all">
-                                <Save className="h-5 w-5" />
-                                {processing ? 'Creating...' : 'Create Salary Record'}
-                            </button>
+                            <div className="pt-6 border-t-2 border-white/20">
+                                <div className="flex items-center justify-between mb-2">
+                                    <span className="text-sm font-bold text-white/90">Net Salary</span>
+                                    <Sparkles className="h-5 w-5 text-yellow-300" />
+                                </div>
+                                <div className="text-4xl font-black">
+                                    {formatCurrency(calculateNetSalary())}
+                                </div>
+                            </div>
+
+                            {/* Info Box */}
+                            <div className="mt-6 p-4 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20">
+                                <div className="flex items-start gap-2">
+                                    <FileText className="h-4 w-4 text-white/80 mt-0.5 flex-shrink-0" />
+                                    <p className="text-xs text-white/90 leading-relaxed">
+                                        Net salary is calculated based on base salary minus deductions for leave days, plus any bonuses.
+                                    </p>
+                                </div>
+                            </div>
                         </div>
-                    </form>
+                    </div>
                 </div>
             </div>
         </Layout>
